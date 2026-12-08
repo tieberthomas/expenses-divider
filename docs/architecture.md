@@ -88,8 +88,14 @@ Who may do what: [domain.md](./domain.md).
 
 | Path | Purpose |
 | --- | --- |
-| `/` | Create a public group (MVP). Later: choose public vs private. |
-| `/g/[groupId]` | The group: members, expenses, balances, settlement suggestion |
+| `/` | Home: groups this browser already has, plus create. Later: Google landing. |
+| `/g/[groupId]` | The group: expenses, copy link, settlement entry, add expense |
+
+Screens and chrome: [ui.md](./ui.md). Also add a pointer in implementation plan phase 5 outputs? skip.
+
+UTF-8 BOM from PowerShell Set-Content? The file started with <!doctype so probably fine.
+
+Done. User-facing: where files are and how to open.
 
 Settlement math is a pure TypeScript module used on the server, not a SQL view.
 

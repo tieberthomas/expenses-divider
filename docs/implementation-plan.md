@@ -117,13 +117,13 @@ Phase 6 should follow that file. If it disagrees with this plan, update the plan
 
 ## Phase 6 — Build the MVP
 
-**Goal:** Implement exactly [mvp-scope.md](./mvp-scope.md). The first UI can look rough. Split amounts, balances, and the settlement suggestion must be correct. Creating a group, sharing the URL, and using that group together must actually work.
+**Goal:** Implement exactly [mvp-scope.md](./mvp-scope.md). Screens follow [ui.md](./ui.md). Split amounts, balances, and the settlement suggestion must be correct. Creating a group, sharing the URL, and using that group together must actually work.
 
 **Suggested split of the work**
 
 1. Pure functions: split amounts, net balances, minimized transfers.
 2. Server actions: create group, add member, add expense (write payments and cost shares in the same request).
-3. Group page UI wired to those actions (mobile first).
+3. Home, create group, group, and add-expense UI wired to those actions (mobile first; [ui.md](./ui.md)).
 4. Manual pass through the travel story in [product-context.md](./product-context.md).
 
 **Done when:** the MVP scope’s “done when” is met (by default: two people can share a URL, enter the plane / hotel / food example, and see who owes whom).

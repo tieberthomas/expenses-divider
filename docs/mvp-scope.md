@@ -4,7 +4,7 @@ What the first shippable slice includes and what it does not. Phase 6 builds onl
 
 **Done when:** two people can create a public group, share the URL, enter the Portugal story in [domain.md](./domain.md) (flights, hotel, dinner with Bob left out, lunch with two payers), and see balances plus a settlement suggestion.
 
-The first UI can look rough. Split amounts, balances, and the settlement suggestion must be correct. Creating a group, sharing the URL, and using that group together must actually work.
+Layout and chrome follow [ui.md](./ui.md). Split amounts, balances, and the settlement suggestion must be correct. Creating a group, sharing the URL, and using that group together must actually work.
 
 ---
 
