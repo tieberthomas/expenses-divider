@@ -8,3 +8,6 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
+/supabase/.temp/
+/src/lib/paraglide/
+/project.inlang/cache/

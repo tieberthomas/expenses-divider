@@ -212,14 +212,14 @@ The app chooses a small number of payments rather than having every debtor pay e
 
 ## Access rules (summary)
 
-| Action | Public group | Private group |
-| --- | --- | --- |
-| Open the group | Anyone with the URL | Signed in with Google, and that account’s email is listed on the group |
-| Say who you are (pick a name, or add your own) | Anyone with the URL, first time they open it, except the creator on the session that created the group (already that member) | They are the member whose email matches the Google account |
-| Rename or remove members, or add someone else | Anyone acting as the creator member | Only the creator |
-| Add expenses | After saying who you are | After they have access as that member |
-| Change or delete an expense | The member who recorded it, or anyone acting as the creator member | The member who recorded it, or the creator |
-| Account required | No | Yes, Google |
+| Action                                         | Public group                                                                                                                 | Private group                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Open the group                                 | Anyone with the URL                                                                                                          | Signed in with Google, and that account’s email is listed on the group |
+| Say who you are (pick a name, or add your own) | Anyone with the URL, first time they open it, except the creator on the session that created the group (already that member) | They are the member whose email matches the Google account             |
+| Rename or remove members, or add someone else  | Anyone acting as the creator member                                                                                          | Only the creator                                                       |
+| Add expenses                                   | After saying who you are                                                                                                     | After they have access as that member                                  |
+| Change or delete an expense                    | The member who recorded it, or anyone acting as the creator member                                                           | The member who recorded it, or the creator                             |
+| Account required                               | No                                                                                                                           | Yes, Google                                                            |
 
 There is no password account. Google is only required when the group is private, or later if a member wants to attach their Google account to their name.
 

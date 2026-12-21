@@ -1,4 +1,6 @@
 node_modules
+src/lib/paraglide
+project.inlang/cache
 
 # Output
 .output

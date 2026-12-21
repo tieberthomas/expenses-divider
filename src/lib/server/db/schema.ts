@@ -81,8 +81,7 @@ export const groupMembers = pgTable(
 	},
 	(table) => [
 		unique('group_members_group_id_id_unique').on(table.groupId, table.id),
-		uniqueIndex('group_members_group_name_unique')
-			.on(table.groupId, sql`lower(${table.name})`),
+		uniqueIndex('group_members_group_name_unique').on(table.groupId, sql`lower(${table.name})`),
 		uniqueIndex('group_members_group_email_unique')
 			.on(table.groupId, sql`lower(${table.email})`)
 			.where(sql`${table.email} IS NOT NULL`),

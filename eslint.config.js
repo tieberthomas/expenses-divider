@@ -40,7 +40,7 @@ export default defineConfig(
 	},
 	{
 		// shadcn-svelte's generated polymorphic button accepts external href values.
-		files: ['src/lib/components/ui/**/*.svelte'],
+		files: ['src/lib/components/**/*.svelte'],
 		rules: {
 			'svelte/no-navigation-without-resolve': 'off'
 		}

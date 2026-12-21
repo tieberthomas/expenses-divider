@@ -8,7 +8,7 @@ Tables, constraints, and RLS for Expenses Divider.
 
 **groups** — one trip. `name`, `currency_code` (three letters, app writes `EUR`), `access_mode` (Postgres enum `group_access_mode`: `public` or `private`), `creator_member_id` (a member of this group), `created_at`.
 
-Creating a group: insert the group (with the creator member’s id already chosen), insert members including that creator, then commit. The creator foreign key is **deferred** so that order is allowed.
+Creating a group: `insert_public_group` runs several inserts in one transaction (deferred creator FK). The app chooses UUIDs and names; the function only inserts.
 
 **group_members** — a named person on the trip. Unique `lower(name)` per group. `email` optional; unique `lower(email)` per group when set (private groups). Cannot delete a member who still appears on a payment, cost share, or as `recorded_by` / `updated_by` on an expense.
 
@@ -30,12 +30,12 @@ Auth user ids reference `auth.users` (defined in the migration SQL, not in Drizz
 
 ## RLS
 
-Enabled on every table. Policies live on the Drizzle tables (`pgPolicy` in `schema.ts`). Helpers, table GRANTs, deferred creator FK, and `auth.users` FKs stay in SQL. Request path uses the visitor’s JWT (`anon` / `authenticated`). App queries do not use a table-owner connection.
+Enabled on every table. Policies live on the Drizzle tables (`pgPolicy` in `schema.ts`). Helpers, table GRANTs, deferred creator FK, `insert_public_group`, and `auth.users` FKs stay in SQL. Request path uses the visitor’s JWT (`anon` / `authenticated`). App queries do not use a table-owner connection. `insert_public_group` is `SECURITY INVOKER`, so the same RLS applies as table inserts.
 
 Helpers (SECURITY DEFINER, so policies do not recurse): grant present, group is public, Google email matches a member, acting member id, is creator (identity on `creator_member_id`).
 
 - **Read** group and its children: a grant for `auth.uid()`.
-- **Insert group:** any signed-in user (anonymous counts). Then insert grant, members, identity in the same request.
+- **Insert group:** any signed-in user (anonymous counts). `insert_public_group` inserts members in the same transaction (no grants yet: `group_has_no_grants`), then grant and identity.
 - **Insert grant:** own `auth.uid()`, and the group is public **or** the JWT email matches a member.
 - **Members:** insert if grant, creator, or the group still has no grants (bootstrap while creating). Change or delete members: creator only.
 - **Identity:** insert/update own `auth.uid()` on a granted group.
@@ -47,9 +47,10 @@ No policy that is true for every public group.
 
 ## Create a public group (order)
 
+The app does this with the visitor’s JWT. `insert_public_group` is one transaction:
+
 1. Anonymous session (`auth.uid()`).
-2. Choose a UUID for the creator member. Insert `groups` with that `creator_member_id`.
-3. Insert own row in `group_access_grants`.
-4. Insert members (including the creator).
-5. Insert `group_member_identities` (this user → creator member).
-6. Commit (deferred creator FK).
+2. Choose UUIDs for the group and the creator member.
+3. Insert `groups` (with `creator_member_id`), `group_members`, `group_access_grants`, then `group_member_identities`.
+
+Adding an expense is sequential inserts: expense, then payments, then cost shares. Validate amounts in the app. If a later insert fails, delete the expense (payments and shares cascade).

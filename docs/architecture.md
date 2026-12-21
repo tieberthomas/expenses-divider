@@ -6,19 +6,19 @@ How Expenses Divider is built, run, and shipped.
 
 ## Stack
 
-| Concern | Choice |
-| --- | --- |
-| App | SvelteKit 2, Svelte 5, TypeScript |
-| UI | Tailwind CSS 4, shadcn-svelte, Lucide |
-| Database | Supabase Postgres |
-| ORM / migrations | Drizzle schema and `drizzle-kit generate`; apply with `supabase db push` |
-| Auth | Supabase Auth: anonymous sessions (under the hood) and Google (when a login is required) |
-| Email | None. The app does not send mail. |
-| i18n | Paraglide (see [Languages](#languages)) |
-| Hosting | Vercel (`@sveltejs/adapter-vercel`) |
-| Repo | GitHub |
-| CI | GitHub Actions: `ci` on PRs and `main` |
-| Tests | None for now |
+| Concern          | Choice                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| App              | SvelteKit 2, Svelte 5, TypeScript                                                        |
+| UI               | Tailwind CSS 4, shadcn-svelte, Lucide                                                    |
+| Database         | Supabase Postgres                                                                        |
+| ORM / migrations | Drizzle schema and `drizzle-kit generate`; apply with `supabase db push`                 |
+| Auth             | Supabase Auth: anonymous sessions (under the hood) and Google (when a login is required) |
+| Email            | None. The app does not send mail.                                                        |
+| i18n             | Paraglide (see [Languages](#languages))                                                  |
+| Hosting          | Vercel (`@sveltejs/adapter-vercel`)                                                      |
+| Repo             | GitHub                                                                                   |
+| CI               | GitHub Actions: `ci` on PRs and `main`                                                   |
+| Tests            | None for now                                                                             |
 
 Local Supabase is optional. A hosted Supabase project is enough for development.
 
@@ -45,7 +45,7 @@ Browser  →  SvelteKit (Vercel)  →  Postgres (as that visitor’s Auth user)
                  └── Supabase Auth (anonymous session, or Google)
 ```
 
-SvelteKit is the public API. Pages load in server `load` functions. Writes go through form actions.
+SvelteKit is the public API. Pages load in server `load` functions. Writes go through form actions and the Supabase client (table inserts/updates). Creating a group calls `insert_public_group`: several inserts in one transaction so the deferred creator FK can succeed. The function does not validate or transform data. Do not put application logic in Postgres functions; RLS helpers, GRANTs, and that insert wrapper stay in SQL.
 
 On first visit, the server signs the browser in **anonymously** (no UI). That session is a real `auth.users` row. `auth.uid()` is what RLS uses. Google later can be linked to the same user.
 
@@ -86,16 +86,14 @@ Who may do what: [domain.md](./domain.md).
 
 ## Routes
 
-| Path | Purpose |
-| --- | --- |
-| `/` | Home: groups this browser already has, plus create. Later: Google landing. |
-| `/g/[groupId]` | The group: expenses, copy link, settlement entry, add expense |
-
-Screens and chrome: [ui.md](./ui.md). Also add a pointer in implementation plan phase 5 outputs? skip.
-
-UTF-8 BOM from PowerShell Set-Content? The file started with <!doctype so probably fine.
-
-Done. User-facing: where files are and how to open.
+| Path                    | Purpose                                                                    |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `/`                     | Home: groups this browser already has, plus create. Later: Google landing. |
+| `/new`                  | Create a public group                                                      |
+| `/g/[groupId]`          | The group: expenses, copy link, settlement entry, add expense              |
+| `/g/[groupId]/expense`  | Add expense                                                                |
+| `/g/[groupId]/settle`   | Settlement suggestion                                                      |
+| `/g/[groupId]/settings` | Creator: add members                                                       |
 
 Settlement math is a pure TypeScript module used on the server, not a SQL view.
 
@@ -113,15 +111,15 @@ Use [Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs). Persi
 
 ### App (server)
 
-| Variable | When |
-| --- | --- |
-| `PUBLIC_SUPABASE_URL` | Always. Auth + user-scoped data access (RLS). |
-| `PUBLIC_SUPABASE_ANON_KEY` | Always. Never `service_role`. |
+| Variable                   | When                                          |
+| -------------------------- | --------------------------------------------- |
+| `PUBLIC_SUPABASE_URL`      | Always. Auth + user-scoped data access (RLS). |
+| `PUBLIC_SUPABASE_ANON_KEY` | Always. Never `service_role`.                 |
 
 ### Google (later)
 
-| Variable | When |
-| --- | --- |
+| Variable                                | When                             |
+| --------------------------------------- | -------------------------------- |
 | Google provider in the Supabase project | Private groups / visible sign-in |
 
 Vercel gets the public Supabase URL and anon key. It does not get a table-owner database URL.
@@ -139,7 +137,7 @@ Drizzle Kit **generates** SQL from `src/lib/server/db/schema.ts` using the snaps
 After merge:
 
 1. Copy the newly generated `drizzle/*.sql` into `supabase/migrations/` (same timestamp filename), then delete the file from `drizzle/`.
-2. Run `npm run db:push` (`npx supabase db push --remote`) against the linked project.
+2. Run `pnpm db:push` (`supabase db push --remote`) against the linked project.
 3. Deploy or enable the code that depends on the new schema.
 
 Prefer backwards-compatible migrations once real expense data exists (add before removing).
