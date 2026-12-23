@@ -45,7 +45,26 @@ Browser  →  SvelteKit (Vercel)  →  Postgres (as that visitor’s Auth user)
                  └── Supabase Auth (anonymous session, or Google)
 ```
 
-SvelteKit is the public API. Pages load in server `load` functions. Writes go through form actions and the Supabase client (table inserts/updates). Creating a group calls `insert_public_group`: several inserts in one transaction so the deferred creator FK can succeed. The function does not validate or transform data. Do not put application logic in Postgres functions; RLS helpers, GRANTs, and that insert wrapper stay in SQL.
+SvelteKit is the public API. Pages load in server `load` functions. Writes go through form actions.
+
+Inside the app:
+
+```
+routes (+page.server.ts)
+  → http (FormData parsing, fail/redirect/cookies)
+  → app (use cases)
+  → domain (pure rules)  and  server/repos (Supabase queries)
+  → Postgres (RLS)
+```
+
+- **http** (`src/lib/http`): parse form fields, map use-case errors to `fail` / `error` / redirects. No table access.
+- **app** (`src/lib/app`): one function per user intention (open group, record expense, claim name, …). Orchestrates repos and domain. No FormData, no cookies.
+- **domain** (`src/lib/domain`): settlement math, even split, name uniqueness, expense line sums. No I/O, no SvelteKit.
+- **repos** (`src/lib/server/repos`): visitor-JWT Supabase queries and row mapping. No product rules.
+
+Authorization for “may this session see this group” stays in **RLS**. Domain does not reimplement that.
+
+Creating a group calls `insert_public_group`: several inserts in one transaction so the deferred creator FK can succeed. The function does not validate or transform data. Do not put application logic in Postgres functions; RLS helpers, GRANTs, and that insert wrapper stay in SQL. The RPC is wrapped by a repo; routes do not call it.
 
 On first visit, the server signs the browser in **anonymously** (no UI). That session is a real `auth.users` row. `auth.uid()` is what RLS uses. Google later can be linked to the same user.
 
@@ -75,9 +94,9 @@ Who may do what: [domain.md](./domain.md).
 
 - Group URL: `/g/[groupId]`. UUID is a secret. No list of all groups.
 - First visit: anonymous Auth (no UI). `auth.uid()` is the principal.
-- First open of a public group: insert a **grant** `(auth.uid(), group_id)` if they do not already have one.
-- After they pick a name: `group_member_identities` (`auth.uid()` → member). Return visits use the session.
-- Creating a group writes grant + identity for the creator member in the same request, so the creator is not asked who they are.
+- First open of a public group: insert a **grant** `(auth.uid(), group_id)` if they do not already have one. Until they have an identity, the group load returns only claim-screen data (name and members).
+- After they pick a name: `group_member_identities` (`auth.uid()` → member). The action also sets a readable per-group cookie so the browser can show who they act as without that id in page data. Writes and expense loads still use the identity row.
+- Creating a group writes grant + identity for the creator member in the same request, and sets the same cookie, so the creator is not asked who they are.
 - Creator admin in RLS: identity for the group’s **creator member**.
 - Private groups: Google session; member email matches. Link the anonymous user when they sign in with Google.
 - Public-group MVP: anonymous Auth (URL + anon key). Google provider later.
@@ -95,7 +114,7 @@ Who may do what: [domain.md](./domain.md).
 | `/g/[groupId]/settle`   | Settlement suggestion                                                      |
 | `/g/[groupId]/settings` | Creator: add members                                                       |
 
-Settlement math is a pure TypeScript module used on the server, not a SQL view.
+Settlement math is a pure TypeScript module in `src/lib/domain`, used on the server, not a SQL view.
 
 ---
 
