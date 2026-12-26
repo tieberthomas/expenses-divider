@@ -1,4 +1,4 @@
-import { costSharesForSplit, validateExpenseLines } from '$lib/domain/expense';
+import { getCostSharesForSplit, validateExpenseLines } from '$lib/domain/expense';
 import type { SplitMode } from '$lib/domain/types';
 import { insertExpenseWithLines } from '$lib/server/repos/expenses';
 import type { DbClient } from '$lib/server/repos/db';
@@ -38,7 +38,7 @@ export async function recordExpense(
 	const includedInOrder = access.members
 		.map((m) => m.id)
 		.filter((id) => input.includedMemberIds.includes(id));
-	const shares = costSharesForSplit({
+	const shares = getCostSharesForSplit({
 		splitMode: input.splitMode,
 		amountCents: input.amountCents,
 		includedMemberIdsInGroupOrder: includedInOrder,

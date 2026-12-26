@@ -18,7 +18,7 @@ export function validateExpenseLines(input: {
 	return null;
 }
 
-export function costSharesForSplit(input: {
+export function getCostSharesForSplit(input: {
 	splitMode: SplitMode;
 	amountCents: number;
 	includedMemberIdsInGroupOrder: string[];
